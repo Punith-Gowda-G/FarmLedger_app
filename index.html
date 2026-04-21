@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmLedger - Smart Farm Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div id="bg-container-main"></div>
+    <div id="bg-overlay"></div>
+
+    <!-- LOGIN PAGE -->
+    <div id="login-page">
+        <div class="login-card">
+            <h2 id="auth-title">🌿 FarmLedger</h2>
+            <div id="login-form">
+                <input id="u-login" placeholder="Username" required>
+                <input id="p-login" type="password" placeholder="Password" required>
+                <button onclick="handleLogin()">Sign In</button>
+                <p>New here? <a href="#" onclick="toggleAuth(true)">Register Now</a></p>
+            </div>
+            <div id="register-form" style="display:none">
+                <input id="u-reg" placeholder="Choose Username" required>
+                <input id="p-reg" type="password" placeholder="Create Password" required>
+                <button onclick="handleRegister()">Create Account</button>
+                <p>Already a member? <a href="#" onclick="toggleAuth(false)">Log In</a></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="farm-app" style="display:none">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <h2>🌿 FarmLedger</h2>
+
+            <div class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard', this)">
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" id="nav-crops" onclick="showPage('crops', this)">
+                <span>Crops</span>
+            </div>
+            <div class="nav-item" id="nav-expenses" onclick="showPage('expenses', this)">
+                <span>Expenses</span>
+            </div>
+            <div class="nav-item" id="nav-inventory" onclick="showPage('inventory', this)">
+                <span>The Barn</span>
+            </div>
+            <div class="nav-item" id="nav-tasks" onclick="showPage('tasks', this)">
+                <span>Activity Feed</span>
+            </div>
+            <div class="nav-item" id="nav-analytics" onclick="showPage('analytics', this)">
+                <span>Analytics</span>
+            </div>
+            <div class="nav-item" style="margin-top:auto;" onclick="handleLogout()">
+                <span style="color: #ff4d4d;">Logout</span>
+            </div>
+            <div class="card weather-card">
+                <h3>🌦️ Weather</h3>
+                <p id="weather-sidebar">Loading...</p>
+            </div>
+        </div>
+
+        <!-- MAIN -->
+        <div class="main">
+
+            <!-- DASHBOARD -->
+            <div id="page-dashboard">
+                <div id="bg-container-dashboard"></div>
+                <div class="topbar" style="position:relative; width: 100%; display: flex; justify-content: center;">
+                    <h2 class="page-title" style="margin: 0;">🌿 Dashboard Overview</h2>
+                    <button class="export-btn" onclick="window.location='/export'"
+                        style="position: absolute; right: 0; margin-top: 0;">
+                        📥 Export Report
+                    </button>
+                </div>
+                <div class="card insights">
+                    <h3>🧠 Smart Insights</h3>
+                    <ul id="insights-list">
+                        <li>✅ Your farm is profitable this week</li>
+                        <li>🌱 Tomato has highest yield</li>
+                        <li>⚠️ Expenses increased by 12%</li>
+                    </ul>
+                </div>
+
+                <div class="content-area">
+
+                    <!-- DASHBOARD CONTENT -->
+                    <div class="dashboard-grid">
+
+                        <div class="card kpi">🌾 Crops <h2 id="d-crops">0</h2>
+                        </div>
+                        <div class="card kpi">💰 Income <h2 id="d-income">₹0</h2>
+                        </div>
+                        <div class="card kpi">📉 Expenses <h2 id="d-expenses">₹0</h2>
+                        </div>
+                        <div class="card kpi">📈 Profit <h2 id="d-profit">₹0</h2>
+                        </div>
+
+                        <div class="card chart-card">
+                            <h3>📊 Weekly Overview</h3>
+                            <canvas id="miniChart"></canvas>
+                        </div>
+
+                        <div class="card weather-card">
+                            <h3>🌦️ Weather</h3>
+                            <p id="weather-dashboard">28°C • Bangalore</p>
+                        </div>
+
+                        <div class="card">
+                            <h3>🌍 Farm Location</h3>
+                            <iframe width="100%" height="250" style="border:0;border-radius:12px;" loading="lazy"
+                                allowfullscreen src="https://www.google.com/maps?q=Bangalore&output=embed">
+                            </iframe>
+                        </div>
+
+                        <div class="card" id="market-card">
+                            <h3>📈 Live Market Rates</h3>
+                            <div id="market-prices-list">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- CROP STATUS -->
+                    <div class="crop-card" id="crop-status">
+                        <!-- Populated dynamically by main.js -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- CROPS -->
+        <div id="page-crops" class="page-container" style="display:none">
+            <h2 class="page-title">Crop Management</h2>
+            <div class="form-section">
+                <input id="c-name" placeholder="Crop Name (e.g. Wheat, Rice)" required>
+                <input id="c-area" placeholder="Area in Acres" type="number" step="0.1" required>
+                <input id="c-income" placeholder="Estimated Income (₹)" type="number">
+                <select id="c-stage" style="background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(0,255,153,0.3); padding: 8px; border-radius: 8px;">
+                    <option value="1">Stage 1: Planting</option>
+                    <option value="2">Stage 2: Vegetative</option>
+                    <option value="3">Stage 3: Flowering</option>
+                    <option value="4">Stage 4: Fruit Set</option>
+                    <option value="5">Stage 5: Harvest</option>
+                </select>
+                <button onclick="addCrop()">Add New Crop</button>
+            </div>
+
+            <div id="crops-list" class="list-container">
+                <!-- Dynamic Crops List -->
+            </div>
+        </div>
+
+        <!-- EXPENSES -->
+        <div id="page-expenses" class="page-container" style="display:none">
+            <h2 class="page-title">Expense Tracker</h2>
+            <div class="form-section">
+                <input id="e-desc" placeholder="Expense Description">
+                <input id="e-amount" placeholder="Amount (₹)">
+                <button onclick="addExpense()">Record Expense</button>
+            </div>
+
+            <div id="exp-tbody" class="list-container">
+                <!-- Dynamic Expenses List -->
+            </div>
+        </div>
+
+        <div id="page-analytics" style="display:none">
+
+            <h2>📊 Advanced Analytics</h2>
+
+            <div class="analytics-grid">
+
+                <div class="card analytics-card">
+                    <h3>📈 Monthly Trend</h3>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card analytics-card">
+                    <h3>🥧 Expense Breakdown</h3>
+                    <div class="chart-container">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card analytics-card">
+                    <h3>🏆 Top Crop</h3>
+                    <h2 id="top-crop">--</h2>
+                </div>
+
+                <div class="card analytics-card">
+                    <h3>📊 Profit Margin</h3>
+                    <h2 id="profit-margin">0%</h2>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- INVENTORY -->
+        <div id="page-inventory" class="page-container" style="display:none">
+            <h2 class="page-title">The Barn (Inventory)</h2>
+            <div class="form-section">
+                <input id="i-name" placeholder="Item Name (e.g. Urea, Seeds)">
+                <input id="i-qty" placeholder="Quantity" type="number">
+                <select id="i-unit" style="background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(0,255,153,0.3); padding: 8px; border-radius: 8px;">
+                    <option value="kg">kg</option>
+                    <option value="liters">liters</option>
+                    <option value="bags">bags</option>
+                </select>
+                <select id="i-cat" style="background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(0,255,153,0.3); padding: 8px; border-radius: 8px;">
+                    <option value="Seeds">Seeds</option>
+                    <option value="Fertilizer">Fertilizer</option>
+                    <option value="Pesticide">Pesticide</option>
+                    <option value="Fuel">Fuel</option>
+                </select>
+                <button onclick="addInventory()">Update Stock</button>
+            </div>
+            <div id="inventory-list" class="list-container">
+                <!-- Dynamic Inventory List -->
+            </div>
+        </div>
+
+        <!-- TASKS -->
+        <div id="page-tasks" class="page-container" style="display:none">
+            <h2 class="page-title">Farm Activities</h2>
+            <div class="form-section">
+                <input id="t-desc" placeholder="What needs to be done?">
+                <input id="t-date" type="date">
+                <button onclick="addTask()">Schedule Task</button>
+            </div>
+            <div id="tasks-list" class="list-container">
+                <!-- Dynamic Tasks List -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='css/js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='css/js/crops.js') }}"></script>
+    <script src="{{ url_for('static', filename='css/js/expenses.js') }}"></script>
+    <script src="{{ url_for('static', filename='css/js/inventory.js') }}"></script>
+    <script src="{{ url_for('static', filename='css/js/tasks.js') }}"></script>
+    <script src="{{ url_for('static', filename='css/js/analytics.js') }}"></script>
+</body>
+
+</html>
